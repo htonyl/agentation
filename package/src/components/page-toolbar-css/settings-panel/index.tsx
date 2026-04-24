@@ -30,6 +30,9 @@ export type SettingsPanelProps = {
   onSettingsPageChange: (page: "main" | "automations") => void;
 
   onHideToolbar: () => void;
+
+  /** Webhook URL preset by the AgentationProvider prop (separate from user-configured settings URL) */
+  presetWebhookUrl?: string;
 };
 
 export function SettingsPanel({
@@ -45,6 +48,7 @@ export function SettingsPanel({
   settingsPage,
   onSettingsPageChange,
   onHideToolbar,
+  presetWebhookUrl,
 }: SettingsPanelProps) {
   return (
     <div
@@ -317,7 +321,7 @@ export function SettingsPanel({
               <div className={styles.autoSendContainer}>
                 <label
                   htmlFor="agentation-auto-send"
-                  className={`${styles.autoSendLabel} ${settings.webhooksEnabled ? styles.active : ""} ${!settings.webhookUrl ? styles.disabled : ""}`}
+                  className={`${styles.autoSendLabel} ${settings.webhooksEnabled ? styles.active : ""} ${!settings.webhookUrl && !presetWebhookUrl ? styles.disabled : ""}`}
                 >
                   Auto-Send
                 </label>
@@ -329,7 +333,7 @@ export function SettingsPanel({
                       webhooksEnabled: e.target.checked,
                     })
                   }
-                  disabled={!settings.webhookUrl}
+                  disabled={!settings.webhookUrl && !presetWebhookUrl}
                 />
               </div>
             </div>

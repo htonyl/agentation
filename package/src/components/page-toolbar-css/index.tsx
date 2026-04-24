@@ -3996,6 +3996,7 @@ const [settings, setSettings] = useState<ToolbarSettings>(() => {
             settingsPage={settingsPage}
             onSettingsPageChange={setSettingsPage}
             onHideToolbar={hideToolbarTemporarily}
+            presetWebhookUrl={webhookUrl}
           />
         </div>
       </div>
