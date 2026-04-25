@@ -153,6 +153,7 @@ export type ToolbarSettings = {
   markerClickBehavior: MarkerClickBehavior;
   webhookUrl: string;
   webhooksEnabled: boolean;
+  webhookLabels: Record<string, string>;
 };
 
 const DEFAULT_SETTINGS: ToolbarSettings = {
@@ -164,6 +165,7 @@ const DEFAULT_SETTINGS: ToolbarSettings = {
   markerClickBehavior: "edit",
   webhookUrl: "",
   webhooksEnabled: true,
+  webhookLabels: {},
 };
 
 // Simple URL validation - checks for valid http(s) URL format
@@ -2575,6 +2577,7 @@ const [settings, setSettings] = useState<ToolbarSettings>(() => {
             timestamp: Date.now(),
             url:
               typeof window !== "undefined" ? window.location.href : undefined,
+            labels: settings.webhookLabels ?? {},
             ...payload,
           }),
         });
@@ -2584,7 +2587,7 @@ const [settings, setSettings] = useState<ToolbarSettings>(() => {
         return false;
       }
     },
-    [webhookUrl, settings.webhookUrl, settings.webhooksEnabled],
+    [webhookUrl, settings.webhookUrl, settings.webhooksEnabled, settings.webhookLabels],
   );
 
   // Add annotation

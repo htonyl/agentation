@@ -344,6 +344,68 @@ export function SettingsPanel({
               onKeyDown={(e) => e.stopPropagation()}
               onChange={(e) => onSettingsChange({ webhookUrl: e.target.value })}
             />
+            {/* Label editor */}
+            <div className={styles.labelEditorHeader}>
+              <span className={styles.settingsLabel}>Labels</span>
+              <button
+                className={styles.addLabelBtn}
+                type="button"
+                onClick={() => {
+                  const entries = Object.entries(settings.webhookLabels ?? {});
+                  const newLabels: Record<string, string> = {};
+                  entries.forEach(([k, v]) => { newLabels[k] = v; });
+                  newLabels[""] = "";
+                  onSettingsChange({ webhookLabels: newLabels });
+                }}
+              >
+                + Add label
+              </button>
+            </div>
+            {Object.entries(settings.webhookLabels ?? {}).length > 0 && (
+              <div className={styles.labelList}>
+                {Object.entries(settings.webhookLabels ?? {}).map(([key, value], idx) => (
+                  <div key={idx} className={styles.labelRow}>
+                    <input
+                      className={styles.labelInput}
+                      placeholder="key"
+                      value={key}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      onChange={(e) => {
+                        const entries = Object.entries(settings.webhookLabels ?? {});
+                        const newLabels: Record<string, string> = {};
+                        entries.forEach(([k, v], i) => { newLabels[i === idx ? e.target.value : k] = v; });
+                        onSettingsChange({ webhookLabels: newLabels });
+                      }}
+                    />
+                    <input
+                      className={styles.labelInput}
+                      placeholder="value"
+                      value={value}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      onChange={(e) => {
+                        const entries = Object.entries(settings.webhookLabels ?? {});
+                        const newLabels: Record<string, string> = {};
+                        entries.forEach(([k, v], i) => { newLabels[k] = i === idx ? e.target.value : v; });
+                        onSettingsChange({ webhookLabels: newLabels });
+                      }}
+                    />
+                    <button
+                      className={styles.labelRemoveBtn}
+                      type="button"
+                      aria-label="Remove label"
+                      onClick={() => {
+                        const entries = Object.entries(settings.webhookLabels ?? {});
+                        const newLabels: Record<string, string> = {};
+                        entries.forEach(([k, v], i) => { if (i !== idx) newLabels[k] = v; });
+                        onSettingsChange({ webhookLabels: newLabels });
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
