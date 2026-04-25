@@ -68,6 +68,7 @@ import {
   syncAnnotation,
   updateAnnotation as updateAnnotationOnServer,
   deleteAnnotation as deleteAnnotationFromServer,
+  fetchRemoteAnnotations,
 } from "../../utils/sync";
 import { getReactComponentName } from "../../utils/react-detection";
 import {
@@ -153,6 +154,8 @@ export type ToolbarSettings = {
   markerClickBehavior: MarkerClickBehavior;
   webhookUrl: string;
   webhooksEnabled: boolean;
+  webhookPullUrl: string;
+  webhookPullEnabled: boolean;
 };
 
 const DEFAULT_SETTINGS: ToolbarSettings = {
@@ -164,6 +167,8 @@ const DEFAULT_SETTINGS: ToolbarSettings = {
   markerClickBehavior: "edit",
   webhookUrl: "",
   webhooksEnabled: true,
+  webhookPullUrl: "",
+  webhookPullEnabled: false,
 };
 
 // Simple URL validation - checks for valid http(s) URL format
@@ -2587,6 +2592,30 @@ const [settings, setSettings] = useState<ToolbarSettings>(() => {
     [webhookUrl, settings.webhookUrl, settings.webhooksEnabled],
   );
 
+  // Poll webhookPullUrl every 5 seconds when enabled; merge remote annotations by id
+  useEffect(() => {
+    if (!settings.webhookPullEnabled || !isValidUrl(settings.webhookPullUrl)) return;
+
+    const poll = async () => {
+      try {
+        const remote = await fetchRemoteAnnotations(settings.webhookPullUrl);
+        setAnnotations((prev) => {
+          const existingIds = new Set(prev.map((a) => a.id));
+          const newOnes = remote
+            .filter((a) => !existingIds.has(a.id))
+            .map((a) => ({ ...a, _remote: true as const }));
+          return newOnes.length > 0 ? [...prev, ...newOnes] : prev;
+        });
+      } catch {
+        // silent — network errors don't interrupt the user
+      }
+    };
+
+    poll();
+    const id = originalSetInterval(poll, 5000);
+    return () => clearInterval(id);
+  }, [settings.webhookPullEnabled, settings.webhookPullUrl]);
+
   // Add annotation
   const addAnnotation = useCallback(
     (comment: string) => {
@@ -4198,6 +4227,7 @@ const [settings, setSettings] = useState<ToolbarSettings>(() => {
                 isHovered={!markersExiting && hoveredMarkerId === annotation.id}
                 isDeleting={deletingMarkerId === annotation.id}
                 isEditingAny={!!editingAnnotation}
+                isRemote={!!annotation._remote}
                 renumberFrom={renumberFrom}
                 markerClickBehavior={settings.markerClickBehavior}
                 tooltipStyle={getTooltipPosition(annotation)}
@@ -4240,6 +4270,7 @@ const [settings, setSettings] = useState<ToolbarSettings>(() => {
                 isHovered={!markersExiting && hoveredMarkerId === annotation.id}
                 isDeleting={deletingMarkerId === annotation.id}
                 isEditingAny={!!editingAnnotation}
+                isRemote={!!annotation._remote}
                 renumberFrom={renumberFrom}
                 markerClickBehavior={settings.markerClickBehavior}
                 tooltipStyle={getTooltipPosition(annotation)}

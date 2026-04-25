@@ -126,6 +126,22 @@ export type ActionResponse = {
 };
 
 /**
+ * Fetch annotations from a remote pull URL.
+ * The URL must return a JSON array of Annotation objects.
+ */
+export async function fetchRemoteAnnotations(url: string): Promise<Annotation[]> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch remote annotations: ${response.status}`);
+  }
+  const data = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error("Remote annotations response must be an array");
+  }
+  return data as Annotation[];
+}
+
+/**
  * Request the agent to act on annotations.
  * Emits an action.requested event via SSE to notify connected agents.
  * Returns delivery info so the UI can show accurate feedback.

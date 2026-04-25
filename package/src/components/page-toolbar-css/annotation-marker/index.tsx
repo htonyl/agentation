@@ -20,6 +20,7 @@ type AnnotationMarkerProps = {
   isHovered: boolean;
   isDeleting: boolean;
   isEditingAny: boolean;
+  isRemote?: boolean;
   renumberFrom: number | null;
   markerClickBehavior: MarkerClickBehavior;
   tooltipStyle?: React.CSSProperties;
@@ -40,6 +41,7 @@ export function AnnotationMarker({
   isHovered,
   isDeleting,
   isEditingAny,
+  isRemote,
   renumberFrom,
   markerClickBehavior,
   tooltipStyle,
@@ -70,7 +72,7 @@ export function AnnotationMarker({
 
   return (
     <div
-      className={`${styles.marker} ${isMulti ? styles.multiSelect : ""} ${animClass} ${showDeleteHover ? styles.hovered : ""}`}
+      className={`${styles.marker} ${isMulti ? styles.multiSelect : ""} ${animClass} ${showDeleteHover ? styles.hovered : ""} ${isRemote ? styles.remote : ""}`}
       data-annotation-marker
       style={{
         left: `${annotation.x}%`,
@@ -127,6 +129,7 @@ export function AnnotationMarker({
           <span className={styles.markerNote}>{annotation.comment}</span>
         </div>
       )}
+      {isRemote && <span className={styles.remoteBadge}>R</span>}
     </div>
   );
 }

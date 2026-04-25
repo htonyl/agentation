@@ -306,9 +306,7 @@ export function SettingsPanel({
           <div className={styles.divider}></div>
 
           {/* Webhooks section */}
-          <div
-            className={`${styles.settingsSection} ${styles.settingsSectionGrow}`}
-          >
+          <div className={styles.settingsSection}>
             <div className={styles.settingsRow}>
               <span className={styles.automationHeader}>
                 Webhooks
@@ -343,6 +341,50 @@ export function SettingsPanel({
               value={settings.webhookUrl}
               onKeyDown={(e) => e.stopPropagation()}
               onChange={(e) => onSettingsChange({ webhookUrl: e.target.value })}
+            />
+          </div>
+
+          <div className={styles.divider}></div>
+
+          {/* Pull annotations section */}
+          <div
+            className={`${styles.settingsSection} ${styles.settingsSectionGrow}`}
+          >
+            <div className={styles.settingsRow}>
+              <span className={styles.automationHeader}>
+                Pull URL
+                <HelpTooltip content="Periodically fetch annotations from a URL. The endpoint must return a JSON array of annotation objects." />
+              </span>
+              <div className={styles.autoSendContainer}>
+                <label
+                  htmlFor="agentation-pull-enabled"
+                  className={`${styles.autoSendLabel} ${settings.webhookPullEnabled ? styles.active : ""} ${!settings.webhookPullUrl ? styles.disabled : ""}`}
+                >
+                  Enable pull
+                </label>
+                <Switch
+                  id="agentation-pull-enabled"
+                  checked={settings.webhookPullEnabled}
+                  onChange={(e) =>
+                    onSettingsChange({
+                      webhookPullEnabled: e.target.checked,
+                    })
+                  }
+                  disabled={!settings.webhookPullUrl}
+                />
+              </div>
+            </div>
+            <p className={styles.automationDescription}>
+              Polls the URL every 5 seconds and merges new annotations into the local set.
+            </p>
+            <textarea
+              className={styles.webhookUrlInput}
+              placeholder="Pull URL"
+              value={settings.webhookPullUrl}
+              onKeyDown={(e) => e.stopPropagation()}
+              onChange={(e) =>
+                onSettingsChange({ webhookPullUrl: e.target.value })
+              }
             />
           </div>
         </div>

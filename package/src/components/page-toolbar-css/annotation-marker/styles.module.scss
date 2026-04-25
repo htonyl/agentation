@@ -120,6 +120,31 @@
   }
 }
 
+.remote {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.2),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.04),
+    0 0 0 2px rgba(255, 255, 255, 0.35);
+  opacity: 0.85;
+}
+
+.remoteBadge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 7px;
+  font-weight: 700;
+  line-height: 11px;
+  text-align: center;
+  pointer-events: none;
+  letter-spacing: 0;
+}
+
 .renumber {
   display: block;
   animation: renumberRoll 0.2s ease-out;
